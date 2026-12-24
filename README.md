@@ -4,6 +4,8 @@
 
 **Backend & Full-Stack Developer · Java · Python**
 
+[![Publicar](https://github.com/maarcoos8/maarcoos8.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/maarcoos8/maarcoos8.github.io/actions/workflows/deploy.yml)
+
 [**Ver la web**](https://maarcoos8.github.io) · [English version](https://maarcoos8.github.io/en/) · [LinkedIn](https://www.linkedin.com/in/marcos-luque-montiel-9202b93b1)
 
 <img src="docs/dia.png" alt="Portada de día: un sol entre nubes sobre el mar, con gaviotas y un velero" width="49%">
