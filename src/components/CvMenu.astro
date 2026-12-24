@@ -1,0 +1,22 @@
+---
+// Botón de CV que pregunta el idioma. Es un <details>: funciona también sin JavaScript.
+import { cvs, ui, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; variant: 'button' | 'link'; class?: string }
+const { lang, variant } = Astro.props;
+const t = ui[lang].hero;
+const options = [cvs[lang], ...Object.values(cvs).filter((c) => c !== cvs[lang])];
+---
+<details data-menu class:list={['group relative', Astro.props.class]}>
+  <summary class:list={['cursor-pointer list-none [&::-webkit-details-marker]:hidden', variant === 'button' ? 'btn w-full border border-ink/35 bg-bg hover:border-ink md:max-lg:px-3.5' : 'link inline-flex items-center gap-1.5 py-1']}>
+    {variant === 'button' && <svg viewBox="0 0 24 24" class="size-[1.1rem]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4L12 15.5 16.5 11M5 20h14" /></svg>}
+    {t.cv}
+    <svg viewBox="0 0 24 24" class="size-4 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6" /></svg>
+  </summary>
+  <ul class:list={['menu-pop absolute left-0 z-20 min-w-full rounded-xl border border-line bg-surface p-1.5 text-base shadow-xl', variant === 'button' ? 'max-sm:bottom-[calc(100%+0.5rem)] sm:top-[calc(100%+0.5rem)]' : 'top-[calc(100%+0.5rem)]']}>
+    {options.map((c) => (
+      <li><a href={c.href} download hreflang={c.lang} lang={c.lang} class="flex items-center justify-between gap-5 rounded-lg px-3.5 py-2.5 font-semibold whitespace-nowrap hover:bg-water dark:hover:bg-line/70">
+        {c.label}<span class="text-sm font-medium text-muted">PDF</span>
+      </a></li>
+    ))}
+  </ul>
+</details>

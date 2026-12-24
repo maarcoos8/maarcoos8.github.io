@@ -1,0 +1,76 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].projects;
+const btn = 'grid size-12 place-items-center rounded-full bg-surface text-ink shadow-lg transition-colors hover:bg-water disabled:invisible';
+const icon = { viewBox: '0 0 24 24', class: 'size-5', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
+---
+<dialog data-lightbox aria-label={t.viewer} class="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent backdrop:bg-[#0a1512]/85">
+  <div class="grid h-full grid-rows-[1fr_auto] justify-items-center gap-4 p-4 sm:p-8" data-backdrop>
+    <img alt="" class="h-auto min-h-0 max-h-full w-auto max-w-full self-center rounded-xl object-contain" />
+    <div class="flex items-center gap-3">
+      <button type="button" data-prev aria-label={t.prev} class={btn}><svg {...icon}><path d="m14.5 6-6 6 6 6" /></svg></button>
+      <button type="button" data-close aria-label={t.close} class={btn}><svg {...icon}><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      <button type="button" data-next aria-label={t.next} class={btn}><svg {...icon}><path d="m9.5 6 6 6-6 6" /></svg></button>
+    </div>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+  const view = dialog.querySelector('img')!;
+  const prev = dialog.querySelector<HTMLButtonElement>('[data-prev]')!;
+  const next = dialog.querySelector<HTMLButtonElement>('[data-next]')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let set: HTMLButtonElement[] = [];
+  let at = 0;
+
+  function show(i: number) {
+    at = i;
+    const thumb = set[i];
+    view.width = Number(thumb.dataset.w);
+    view.height = Number(thumb.dataset.h);
+    view.src = thumb.dataset.zoom!;
+    view.alt = thumb.getAttribute('aria-label')!.replace(/^[^:]*: /, '');
+    prev.disabled = i === 0;
+    next.disabled = i === set.length - 1;
+  }
+  /** La miniatura se transforma en la imagen grande, si el navegador puede */
+  function morph(from: HTMLElement | null, to: HTMLElement | null, change: () => void) {
+    if (!document.startViewTransition || calm.matches) return change();
+    if (from) from.style.viewTransitionName = 'shot';
+    const move = document.startViewTransition(() => {
+      if (from) from.style.viewTransitionName = '';
+      change();
+      if (to) to.style.viewTransitionName = 'shot';
+    });
+    move.finished.finally(() => to && (to.style.viewTransitionName = ''));
+  }
+  const thumbImage = () => (set[at].offsetParent ? set[at].querySelector('img') : null);
+  const close = () => dialog.open && morph(view, thumbImage(), () => dialog.close());
+  const go = (step: number) => {
+    if (set[at + step]) morph(null, null, () => show(at + step));
+  };
+
+  document.addEventListener('click', async (e) => {
+    const thumb = (e.target as Element).closest<HTMLButtonElement>('[data-zoom]');
+    if (!thumb) return;
+    set = [...thumb.closest('[data-gallery]')!.querySelectorAll<HTMLButtonElement>('[data-zoom]')];
+    show(set.indexOf(thumb));
+    await view.decode().catch(() => {});
+    morph(thumbImage(), view, () => dialog.showModal());
+  });
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  dialog.addEventListener('click', (e) => {
+    const el = e.target as Element;
+    if (el.closest('[data-close]') || el.matches('[data-backdrop]')) close();
+  });
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    close();
+  });
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'ArrowRight') go(1);
+  });
+</script>

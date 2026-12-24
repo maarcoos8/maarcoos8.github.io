@@ -1,0 +1,66 @@
+---
+// El sol y la luna, uno encima del otro. El tema decide cuál se ve. Radio 100, centro en 0,0.
+// `clouds` es la altura de las nubes: cada mar tapa el sol a una altura distinta.
+interface Props { id: string; clouds: number }
+const { id, clouds } = Astro.props;
+const cloud = 'M-33 0C-42 0-43-10-34-11-34-20-23-23-18-17-14-30 3-31 7-19 13-25 24-21 23-12 33-14 40-6 36-2 35-.6 33 0 31 0Z';
+const rays = Array.from({ length: 40 }, (_, i) => ({ a: i * 9, to: i % 2 ? 119 : 124 }));
+// x, y, radio. El primer grupo cae en los bordes, que es lo que se ve detrás de la foto
+const craters = [
+  [-82, -14, 8], [-70, -44, 5.5], [-88, 12, 4.5], [-67, 6, 3.6], [-52, -76, 4.8], [-14, -87, 5.6], [14, -80, 3.2], [38, -82, 4.6], [67, -28, 6], [76, 6, 4.5], [-76, -30, 2.6], [-34, -84, 2.6],
+  [-30, -10, 6], [8, 8, 8], [-8, -48, 3.6], [36, 22, 5], [-46, 26, 7], [-20, 40, 4], [24, -14, 3.4],
+];
+---
+<svg viewBox="-100 -100 200 200" class="absolute inset-0 size-full overflow-visible">
+  <defs>
+    <linearGradient id={`${id}-sun`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdd08a" /><stop offset=".38" stop-color="#f9b07c" /><stop offset=".72" stop-color="#ef8263" />
+    </linearGradient>
+    <linearGradient id={`${id}-cloud`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".15" stop-color="#fffaf1" /><stop offset="1" stop-color="#fbd3b6" />
+    </linearGradient>
+    <radialGradient id={`${id}-moon`} cx=".34" cy=".32" r=".8">
+      <stop offset="0" stop-color="#fffdf4" /><stop offset=".6" stop-color="#ece7e4" /><stop offset="1" stop-color="#c9bfd0" />
+    </radialGradient>
+    <clipPath id={`${id}-clip`}><circle r="100" /></clipPath>
+    <clipPath id={`${id}-limb`}><circle r="100.7" /></clipPath>
+    <filter id={`${id}-soft`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3" /></filter>
+  </defs>
+
+  <g class="sun-face">
+    <g class="rays" stroke="#f2a05f" stroke-width="1.7" stroke-linecap="round">
+      {rays.map((r) => <path d={`M0-112V-${r.to}`} transform={`rotate(${r.a})`} opacity={r.a % 18 ? 0.55 : 0.95} />)}
+    </g>
+    <circle r="100" fill={`url(#${id}-sun)`} />
+    <g class="clouds" fill={`url(#${id}-cloud)`}>
+      <path d={cloud} transform={`translate(-84 ${clouds}) scale(1.05)`} />
+      <path d={cloud} transform={`translate(74 ${clouds - 17}) scale(-1.25 1.25)`} />
+      <path d={cloud} transform={`translate(104 ${clouds + 3}) scale(.72)`} />
+      <path d={cloud} transform={`translate(-22 ${clouds + 5}) scale(-.6 .6)`} opacity=".9" />
+    </g>
+  </g>
+
+  <g class="moon-face">
+    <circle r="100" fill={`url(#${id}-moon)`} />
+    <g clip-path={`url(#${id}-clip)`}>
+      <g fill="#a99db5" opacity=".62" filter={`url(#${id}-soft)`}>
+        <path d="M-98-38C-84-52-72-34-70-20-66-4-78 4-74 18-70 34-90 40-104 26Z" />
+        <path d="M-64-66C-48-86-26-80-12-70 0-58-14-40-32-38-52-36-74-50-64-66Z" />
+        <path d="M2-94C18-98 34-94 40-84 44-72 26-70 14-74 2-76-10-88 2-94Z" />
+        <path d="M18-50C36-60 56-46 58-30 58-12 36-10 24-20 12-28 8-44 18-50Z" />
+        <path d="M-50-6C-30-14-14 4-20 20-28 34-52 30-58 16-60 6-58-2-50-6Z" />
+      </g>
+      {craters.map(([x, y, r]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <circle r={r} fill="#b9adc3" />
+          <path d={`M${-r * 0.71} ${r * 0.71}A${r} ${r} 0 0 0 ${r * 0.71} ${-r * 0.71}A${r * 1.25} ${r * 1.25} 0 0 1 ${-r * 0.71} ${r * 0.71}Z`} fill="#fffdf6" />
+          <path d={`M${-r * 0.71} ${r * 0.71}A${r} ${r} 0 0 1 ${r * 0.71} ${-r * 0.71}A${r * 1.25} ${r * 1.25} 0 0 0 ${-r * 0.71} ${r * 0.71}Z`} fill="#83769a" />
+        </g>
+      ))}
+    </g>
+    {/* La parte en sombra. Se sale del disco para que no asome un hilo claro en el borde */}
+    <g clip-path={`url(#${id}-limb)`}>
+      <path d="M0-104H130V104H0A82 104 0 0 0 0-104Z" fill="#0c1e18" opacity=".97" filter={`url(#${id}-soft)`} />
+    </g>
+  </g>
+</svg>

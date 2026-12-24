@@ -1,0 +1,28 @@
+---
+// Escenario de color con las capturas de un proyecto. Al pulsar una se abre el visor.
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { ui, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; title: string; device: 'web' | 'phone'; images: { src: ImageMetadata; alt: string }[]; tone: number }
+const { lang, title, device, images, tone } = Astro.props;
+const t = ui[lang].projects;
+const shown = images.slice(0, device === 'web' ? 2 : 3);
+const full = await Promise.all(shown.map((i) => getImage({ src: i.src })));
+const web = device === 'web';
+const place = web
+  ? ['left-[6%] top-[9%] w-[78%] [--from:1.5rem] [--to:-1.5rem]', 'right-[5%] top-[33%] w-[56%] sm:w-[50%] [--from:6rem] [--to:-2.5rem]']
+  : ['max-sm:hidden [--from:7rem] [--to:0rem]', '[--from:3rem] [--to:-2rem]', '[--from:9rem] [--to:1rem]'];
+---
+<div class:list={['stage relative isolate overflow-hidden rounded-3xl', web ? 'aspect-[5/4] lg:aspect-auto lg:h-full lg:min-h-[32rem]' : 'px-[6%] pt-[9%] lg:grid lg:h-full lg:min-h-[32rem] lg:items-center lg:py-0']}
+  style={`background:var(--stage-${tone % 2})`} data-gallery={title}>
+  <span aria-hidden="true" class="stage-sun absolute -z-10 left-1/2 top-[18%] w-[72%] aspect-square -translate-x-1/2 rounded-full bg-white/35 dark:bg-white/8"></span>
+  <div class:list={[!web && 'grid grid-cols-2 items-start gap-4 max-lg:-mb-6 sm:grid-cols-3 sm:gap-5', web && 'contents']}>
+    {shown.map((img, i) => (
+      <button type="button" data-zoom={full[i].src} data-w={full[i].attributes.width} data-h={full[i].attributes.height} aria-label={`${t.zoom}: ${img.alt}`}
+        class:list={['drift group block cursor-zoom-in rounded-xl', web && 'absolute', place[i]]}>
+        <Image src={img.src} alt="" widths={web ? [400, 640, 900, 1200] : [200, 407]} sizes={web ? (i ? '(min-width: 1024px) 330px, 56vw' : '(min-width: 1024px) 510px, 78vw') : '(min-width: 1024px) 180px, 42vw'}
+          class="w-full rounded-xl shadow-[0_22px_45px_-20px_rgb(38_20_45/.55)] transition-transform duration-300 group-hover:scale-[1.025]" />
+      </button>
+    ))}
+  </div>
+</div>

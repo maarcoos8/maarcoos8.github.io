@@ -1,0 +1,50 @@
+---
+import SectionTitle from './SectionTitle.astro';
+import Disc from './Disc.astro';
+import CvMenu from './CvMenu.astro';
+import Farola from './Farola.astro';
+import { profile, ui, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<section id={t.nav[3][0]} class="relative isolate mt-24 overflow-hidden lg:mt-32" data-sea-zone>
+  <div class="wrap pb-[31rem] pt-12 lg:pb-[27rem] lg:pt-16">
+    <SectionTitle text={t.contact.title} />
+    <p class="mt-5 max-w-[34rem] text-lg text-muted lg:text-xl">{t.contact.text}</p>
+    <p class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4"><a href={`mailto:${profile.email}`} class="link text-[clamp(1.3rem,4.6vw,3rem)] tracking-tight">{profile.email}</a>
+      <button type="button" data-copy={profile.email} class="btn hidden min-h-11 border border-ink/35 px-4 text-base hover:border-ink">
+        <span data-idle>{t.contact.copy}</span><span data-done hidden>{t.contact.copied}</span>
+      </button>
+      <span class="sr-only" role="status" data-copy-status></span></p>
+    <div class="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-lg">
+      <a href={profile.linkedin} target="_blank" rel="noopener me" class="link inline-flex items-center gap-2 py-1"><svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" /></svg>LinkedIn<span class="sr-only"> ({t.projects.newTab})</span></a>
+      <a href={profile.github} target="_blank" rel="noopener me" class="link inline-flex items-center gap-2 py-1"><svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .3Z" /></svg>GitHub<span class="sr-only"> ({t.projects.newTab})</span></a>
+      <CvMenu lang={lang} variant="link" />
+    </div>
+  </div>
+  <div data-sun aria-hidden="true" class="disc sunset absolute bottom-[8.5rem] left-[62%] -z-20 -ml-[6rem] size-[12rem] rounded-full lg:bottom-[7rem] lg:left-auto lg:right-[max(3rem,calc(50%-36rem))] lg:size-[24rem]"><Disc id="contacto" clouds={40} /></div>
+  <canvas data-sea aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[15rem] w-full bg-water transition-colors duration-500 lg:h-[17rem]"></canvas>
+  <Farola class="bottom-[13.6rem] left-[4%] -z-10 w-[7rem] lg:bottom-[15.8rem] lg:left-[47%] lg:w-[10.5rem] lg:-translate-x-1/2" />
+</section>
+<script>
+  // Copiar el email. El botón solo aparece si el navegador lo permite.
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+  const idle = button.querySelector<HTMLElement>('[data-idle]')!;
+  const done = button.querySelector<HTMLElement>('[data-done]')!;
+  const status = document.querySelector<HTMLElement>('[data-copy-status]')!;
+  let timer = 0;
+  if (navigator.clipboard) button.classList.remove('hidden');
+  button.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(button.dataset.copy!);
+    idle.hidden = true;
+    done.hidden = false;
+    status.textContent = done.textContent;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      idle.hidden = false;
+      done.hidden = true;
+      status.textContent = '';
+    }, 2000);
+  });
+</script>

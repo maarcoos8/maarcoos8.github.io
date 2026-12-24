@@ -1,0 +1,12 @@
+---
+// Las letras entran como una ola. El lector de pantalla recibe el texto entero.
+interface Props { text: string }
+const { text } = Astro.props;
+let n = 0;
+---
+<h2 class="section-title" data-in-view>
+  <span class="sr-only">{text}</span>
+  <span aria-hidden="true">{text.split(' ').map((word, i) => (
+    <>{i > 0 && ' '}<span class="inline-block whitespace-nowrap">{[...word].map((l) => <span class="wave-letter" style={`--n:${n++}`}>{l}</span>)}</span></>
+  ))}</span>
+</h2>

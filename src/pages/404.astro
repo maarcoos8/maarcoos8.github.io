@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui } from '../i18n/ui';
+const { es, en } = ui;
+---
+<Base lang="es" title={`${es.notFound.title} · Marcos Luque`} noindex>
+  <section class="wrap py-24 lg:py-36">
+    <h1 class="section-title">{es.notFound.title}</h1>
+    <p class="mt-5 text-lg text-muted">{es.notFound.text}</p>
+    <a href="/" class="btn bg-action text-on-action hover:bg-action-hover mt-8">{es.notFound.back}</a>
+    <p class="mt-12 text-muted" lang="en">{en.notFound.title}. <a href="/en/" class="link">{en.notFound.back}</a></p>
+  </section>
+</Base>

@@ -1,0 +1,29 @@
+---
+// La Farola, el faro del puerto de Málaga. De noche se enciende.
+interface Props { class?: string }
+---
+<svg aria-hidden="true" viewBox="-90 -190 180 200" class:list={['pointer-events-none absolute overflow-visible', Astro.props.class]} data-in-view>
+  <defs>
+    <linearGradient id="beam"><stop offset="0" stop-color="#fbe7b0" stop-opacity=".75" /><stop offset="1" stop-color="#fbe7b0" stop-opacity="0" /></linearGradient>
+  </defs>
+  <g class="beam opacity-0 transition-opacity duration-700 dark:opacity-100">
+    <path d="M0-158 280-196V-120Z" fill="url(#beam)" />
+    <path d="M0-158-280-196V-120Z" fill="url(#beam-l)" />
+  </g>
+  <defs>
+    <linearGradient id="beam-l" x1="1" x2="0"><stop offset="0" stop-color="#fbe7b0" stop-opacity=".75" /><stop offset="1" stop-color="#fbe7b0" stop-opacity="0" /></linearGradient>
+  </defs>
+  {/* La roca sigue bajo el agua: las olas de delante (sea.ts) tapan su base */}
+  <path data-rock d="M-98 38C-96 16-86 4-70 2-62-7-52-9-40-9H44C56-9 62-5 68 0 84 3 94 16 98 38Z" fill="var(--rock)" />
+  <g fill="var(--tower)">
+    <path d="M-46-9V-38H46V-9Z" />
+    <path d="M-30-38V-60H30V-38Z" />
+    <path d="M-15-60-10-142H10L15-60Z" />
+  </g>
+  <g fill="var(--tower-trim)">
+    <path d="M-50-42H50V-37H-50ZM-34-64H34V-59H-34ZM-15-147H15V-141H-15ZM-9-168H9L0-179Z" />
+    <path d="M-13.4-86-12.4-102H12.4L13.4-86Z" />
+    <path d="M-34-30H-26V-18H-34ZM-4-30H4V-9H-4ZM26-30H34V-18H26ZM-18-55H-11V-46H-18ZM11-55H18V-46H11Z" />
+  </g>
+  <path d="M-7-167H7V-147H-7Z" fill="var(--lamp)" />
+</svg>

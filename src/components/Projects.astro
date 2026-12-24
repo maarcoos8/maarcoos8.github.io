@@ -1,0 +1,93 @@
+---
+import { getCollection, render } from 'astro:content';
+import Lightbox from './Lightbox.astro';
+import Links from './Links.astro';
+import SectionTitle from './SectionTitle.astro';
+import Stage from './Stage.astro';
+import { ui, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].projects;
+const all = (await getCollection('projects', (p) => p.id.startsWith(`${lang}/`))).sort((a, b) => a.data.order - b.data.order);
+const featured = await Promise.all(all.filter((p) => p.data.featured).map(async (p) => ({ ...p, Body: (await render(p)).Content })));
+const others = all.filter((p) => !p.data.featured);
+---
+<section id={ui[lang].nav[0][0]} class="wrap pt-16 lg:pt-20">
+  <SectionTitle text={t.title} />
+
+  {featured.map(({ data: p, Body }, i) => (
+    <article class="mt-12 grid gap-x-16 gap-y-8 not-first-of-type:mt-28 lg:mt-20 lg:not-first-of-type:mt-36 lg:grid-cols-12">
+      <div class:list={['lg:col-span-7', i % 2 && 'lg:order-last']}>
+        {p.images.length > 0 && <Stage lang={lang} title={p.title} device={p.device} images={p.images} tone={i} />}
+        {p.flow.length > 0 && (
+          <ol aria-label={t.flow} data-in-view data-flow class="relative rounded-3xl bg-water dark:bg-surface p-7 sm:p-11">
+            {p.flow.map((step, n) => (
+              <li class="relative pl-11 not-last:pb-10" style={`--n:${n}`}>
+                {n < p.flow.length - 1 && <span aria-hidden="true" class="draw absolute left-[9px] top-4 h-full w-0.5 bg-leaf/60" />}
+                <span aria-hidden="true" class:list={['node absolute left-0 top-1.5 size-5 rounded-full border-2 border-leaf', n === p.flow.length - 1 ? 'arrival bg-leaf' : 'bg-water dark:bg-surface']} />
+                <strong class="block text-xl leading-tight font-semibold sm:text-2xl">{step.title}</strong>
+                <span class="text-muted sm:text-lg">{step.text}</span>
+              </li>
+            ))}
+            <li aria-hidden="true" class="pointer-events-none absolute inset-y-7 left-7 w-5 sm:inset-y-11 sm:left-11"><span class="packet absolute left-1 size-3 rounded-full bg-[#ee8e52] dark:bg-sun" /></li>
+          </ol>
+        )}
+      </div>
+
+      <div class="lg:col-span-5 lg:self-center lg:py-4">
+        <h3 class="text-3xl lg:text-4xl">{p.title}</h3>
+        <p class="mt-3 font-semibold text-leaf">{p.context}</p>
+        <p class="mt-4 text-lg">{p.summary}</p>
+        <h4 class="mt-6 font-semibold">{t.did}</h4>
+        <div class="project-body mt-2 text-muted"><Body /></div>
+        <h4 class="sr-only">{t.stack}</h4>
+        <ul class="mt-6 flex flex-wrap gap-x-2 gap-y-2">
+          {p.stack.map((s) => <li class="rounded-md bg-water dark:bg-line/70 px-2.5 py-1 text-sm font-medium">{s}</li>)}
+        </ul>
+        <p class="mt-6 flex flex-wrap gap-x-7 gap-y-2">
+          <Links lang={lang} title={p.title} links={p.links} />
+          {p.note && <span class="text-muted">{p.note}</span>}
+        </p>
+      </div>
+    </article>
+  ))}
+
+  <h3 class="mt-28 text-3xl lg:mt-36 lg:text-4xl">{t.others}</h3>
+  <ul class="mt-8 border-b border-line">
+    {others.map(({ data: p }) => (
+      <li class="row grid gap-x-8 gap-y-2 border-t border-line py-6 md:grid-cols-[11rem_1fr_auto] md:items-baseline">
+        <h4 class="text-xl font-semibold tracking-tight">{p.title}</h4>
+        <div>
+          <p>{p.summary}</p>
+          <p class="mt-1 text-muted"><span class="font-medium text-leaf">{p.context}.</span> {p.stack.join(', ')}</p>
+        </div>
+        <p class="flex gap-6"><Links lang={lang} title={p.title} links={p.links} /></p>
+      </li>
+    ))}
+  </ul>
+</section>
+<Lightbox lang={lang} />
+<style>
+  .project-body :global(ul) {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .project-body :global(li) {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  .project-body :global(li)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.6rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--leaf);
+  }
+  .project-body :global(p) {
+    margin-top: 1rem;
+    color: var(--ink);
+  }
+</style>
