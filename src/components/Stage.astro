@@ -1,28 +1,27 @@
 ---
-// Escenario de color con las capturas de un proyecto. Al pulsar una se abre el visor.
+// Escenario de un proyecto: el módulo 3D llega aquí y saca las capturas. Al pulsar una se abre el visor.
+// Los botones mandan: marcan dónde va cada captura y, si no hay 3D, las enseñan ellos mismos.
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { ui, type Lang } from '../i18n/ui';
-interface Props { lang: Lang; title: string; device: 'web' | 'phone'; images: { src: ImageMetadata; alt: string }[]; tone: number }
-const { lang, title, device, images, tone } = Astro.props;
+import { look } from '../scripts/modules';
+interface Props { lang: Lang; slug: string; title: string; device: 'web' | 'phone'; images: { src: ImageMetadata; alt: string }[] }
+const { lang, slug, title, device, images } = Astro.props;
 const t = ui[lang].projects;
-const shown = images.slice(0, device === 'web' ? 2 : 3);
-const full = await Promise.all(shown.map((i) => getImage({ src: i.src })));
 const web = device === 'web';
+const shown = images.slice(0, web ? 2 : 3);
+const full = await Promise.all(shown.map((i) => getImage({ src: i.src })));
 const place = web
-  ? ['left-[6%] top-[9%] w-[78%] [--from:1.5rem] [--to:-1.5rem]', 'right-[5%] top-[33%] w-[56%] sm:w-[50%] [--from:6rem] [--to:-2.5rem]']
-  : ['max-sm:hidden [--from:7rem] [--to:0rem]', '[--from:3rem] [--to:-2rem]', '[--from:9rem] [--to:1rem]'];
+  ? ['left-0 top-[27%] w-[80%]', 'right-0 top-[50%] w-[47%]']
+  : ['left-0 top-[38%] w-[31%]', 'left-[34.5%] top-[33%] w-[31%]', 'right-0 top-[40%] w-[31%]'];
 ---
-<div class:list={['stage relative isolate overflow-hidden rounded-3xl', web ? 'aspect-[5/4] lg:aspect-auto lg:h-full lg:min-h-[32rem]' : 'px-[6%] pt-[9%] lg:grid lg:h-full lg:min-h-[32rem] lg:items-center lg:py-0']}
-  style={`background:var(--stage-${tone % 2})`} data-gallery={title}>
-  <span aria-hidden="true" class="stage-sun absolute -z-10 left-1/2 top-[18%] w-[72%] aspect-square -translate-x-1/2 rounded-full bg-white/35 dark:bg-white/8"></span>
-  <div class:list={[!web && 'grid grid-cols-2 items-start gap-4 max-lg:-mb-6 sm:grid-cols-3 sm:gap-5', web && 'contents']}>
-    {shown.map((img, i) => (
-      <button type="button" data-zoom={full[i].src} data-w={full[i].attributes.width} data-h={full[i].attributes.height} aria-label={`${t.zoom}: ${img.alt}`}
-        class:list={['drift group block cursor-zoom-in rounded-xl', web && 'absolute', place[i]]}>
-        <Image src={img.src} alt="" widths={web ? [400, 640, 900, 1200] : [200, 407]} sizes={web ? (i ? '(min-width: 1024px) 330px, 56vw' : '(min-width: 1024px) 510px, 78vw') : '(min-width: 1024px) 180px, 42vw'}
-          class="w-full rounded-xl shadow-[0_22px_45px_-20px_rgb(38_20_45/.55)] transition-transform duration-300 group-hover:scale-[1.025]" />
-      </button>
-    ))}
-  </div>
+<div class="relative mx-auto aspect-[1/1.02] w-full max-w-[40rem]" data-gallery={title}>
+  <div data-slot="own" data-slug={slug} class:list={['module-slot absolute left-1/2 top-0 h-[94%] -translate-x-1/2 rounded-2xl', web ? 'w-[70%]' : 'w-[72%]']} style={`--look:${look(slug).color}`}></div>
+  {shown.map((img, i) => (
+    <button type="button" data-zoom={full[i].src} data-w={full[i].attributes.width} data-h={full[i].attributes.height} aria-label={`${t.zoom}: ${img.alt}`}
+      class:list={['shot absolute block cursor-zoom-in rounded-xl', place[i]]}>
+      <Image src={img.src} alt="" widths={web ? [400, 640, 900, 1200] : [200, 407]} sizes={web ? (i ? '(min-width: 1024px) 320px, 47vw' : '(min-width: 1024px) 520px, 80vw') : '(min-width: 1024px) 200px, 31vw'}
+        class="w-full rounded-xl" />
+    </button>
+  ))}
 </div>

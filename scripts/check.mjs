@@ -1,11 +1,12 @@
-// Comprueba tema, menú móvil, movimiento reducido y enlaces del hero
+// Comprueba tema, menú móvil, escena 3D, movimiento reducido, visor y CV
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 const url = process.argv[2] ?? 'http://localhost:4321';
-const browser = await chromium.launch({ channel: 'chrome' });
-const theme = (p) => p.evaluate(() => document.documentElement.dataset.theme);
-const ready = (p) => p.waitForFunction(() => document.querySelector('[data-sea]').width > 300);
-const pixels = (p) => p.evaluate(() => document.querySelector('[data-sea]').toDataURL());
+const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const theme = async (p) => { await p.waitForTimeout(1200); return p.evaluate(() => document.documentElement.dataset.theme); };
+const ready = (p) => p.waitForSelector('[data-scene][data-ready]', { state: 'attached', timeout: 15000 });
+const view = { width: 1440, height: 900 };
+const go = (p, sel, offset = 0) => p.evaluate(([q, o]) => scrollTo({ top: document.querySelector(q).getBoundingClientRect().top + scrollY + o, behavior: 'instant' }), [sel, offset]);
 await Promise.all([
   (async () => {
     const p = await browser.newPage({ colorScheme: 'light' });
@@ -30,38 +31,66 @@ await Promise.all([
     console.log('ok menú');
   })(),
   (async () => {
-    const p = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+    // Con movimiento reducido el anillo no gira ni sigue al ratón
+    const p = await browser.newPage({ reducedMotion: 'reduce', viewport: view });
     await p.goto(url);
     await ready(p);
+    await p.waitForTimeout(1200);
+    const clip = { x: 700, y: 400, width: 700, height: 480 };
+    const before = await p.screenshot({ clip });
+    await p.mouse.move(1000, 600);
     await p.waitForTimeout(500);
-    const before = await pixels(p);
-    await p.mouse.move(1000, 400);
-    await p.waitForTimeout(500);
-    assert(before === (await pixels(p)), 'quieto con movimiento reducido');
+    assert(before.equals(await p.screenshot({ clip })), 'quieto con movimiento reducido');
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     await p.mouse.move(1050, 420);
     await p.waitForTimeout(500);
-    assert(before !== (await pixels(p)), 'reacciona al puntero');
+    assert(!before.equals(await p.screenshot({ clip })), 'se mueve sin él');
     console.log('ok movimiento');
   })(),
   (async () => {
-    // Ratón moviéndose antes de que cargue el script
-    const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await p.mouse.move(900, 300);
-    p.goto(url).catch(() => {});
-    for (let i = 0; i < 60; i++) { await p.mouse.move(900 + i * 5, 300 + i); await p.waitForTimeout(15); }
+    // La estantería: el enlace sigue a su módulo y lleva al proyecto
+    const p = await browser.newPage({ viewport: view });
+    await p.goto(url);
     await ready(p);
-    await p.waitForTimeout(800);
-    const drawn = await p.evaluate(() => {
-      const c = document.querySelector('[data-sea]');
-      return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v > 0);
-    });
-    assert(drawn, 'dibuja aunque el ratón llegue antes');
-    console.log('ok ratón temprano');
+    await go(p, '[data-slot=shelf]', -260);
+    await p.waitForTimeout(1500);
+    const link = p.locator('[data-pick]').nth(4);
+    const spot = await link.boundingBox();
+    const thin = spot.width;
+    // Ratón directo: hover() desplaza la página si ve moverse el enlace
+    await p.mouse.move(spot.x + thin / 2, spot.y + spot.height / 2);
+    await p.waitForFunction((w) => document.querySelectorAll('[data-pick]')[4].offsetWidth > w * 2, thin, { timeout: 8000 }); // el módulo señalado se abre
+    await p.screenshot({ path: '.shots/hover-shelf.png' });
+    await link.click();
+    await p.waitForTimeout(1500);
+    assert(await p.locator('#eventual').evaluate((e) => { const { top } = e.getBoundingClientRect(); return top > 0 && top < innerHeight; }), 'el clic lleva al proyecto');
+    await p.locator('#wikimovies').hover();
+    await p.waitForTimeout(200);
+    assert(await p.locator('#wikimovies[data-on]').count(), 'la pila sigue al ratón');
+    const tech = p.locator('[data-tech][data-text=PostgreSQL]');
+    await tech.hover();
+    assert.equal(await tech.getAttribute('aria-pressed'), 'true');
+    assert.equal(await tech.getAttribute('data-tech'), '1,2');
+    await p.waitForTimeout(1300);
+    await p.screenshot({ path: '.shots/hover-tech.png' });
+    console.log('ok estantería, pila y tecnologías');
+  })(),
+  (async () => {
+    // Sin WebGL se ven las capturas normales y no quedan huecos
+    const p = await browser.newPage({ viewport: view });
+    await p.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return k.startsWith('webgl') ? null : get.call(this, k, ...a); }; });
+    await p.goto(url);
+    assert.equal(await p.locator('.shot img').first().evaluate((i) => getComputedStyle(i).opacity), '1');
+    assert(!(await p.locator('[data-slot=shelf]').isVisible()));
+    await go(p, '#orientai');
+    await p.waitForTimeout(600);
+    await p.screenshot({ path: '.shots/nogl.png' });
+    console.log('ok sin WebGL');
   })(),
   (async () => {
     const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await p.goto(url);
+    await ready(p);
     const thumbs = p.locator('[data-gallery=OrientAI] [data-zoom]');
     const dialog = p.locator('[data-lightbox]');
     await thumbs.first().click();
@@ -80,7 +109,7 @@ await Promise.all([
   (async () => {
     const p = await browser.newPage();
     await p.goto(url);
-    const dead = await p.evaluate(() => ['.progress', '.drift', '.stage-sun', '.wave-drift', '.sunset'].filter((c) => {
+    const dead = await p.evaluate(() => ['.progress', '.rule', '.read span', '.portrait'].filter((c) => {
       const css = getComputedStyle(document.querySelector(c));
       return css.animationName === 'none' || css.animationTimeline === 'auto';
     }));
@@ -100,23 +129,10 @@ await Promise.all([
     assert(gap < 1.5, `el punto se para en el último paso (a ${gap}px)`);
     console.log('ok punto del CRM');
   })(),
-  ...[0, 30, 120, 300].map(async (wait) => {
-    const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await p.goto(url);
-    await p.waitForTimeout(wait);
-    await p.evaluate(() => scrollTo({ top: 99999, behavior: 'instant' }));
-    await p.waitForTimeout(1200);
-    const drawn = await p.evaluate(() => {
-      const c = [...document.querySelectorAll('[data-sea]')].at(-1);
-      return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v > 0);
-    });
-    assert(drawn, `mar de Contacto dibujado al saltar tras ${wait} ms`);
-    console.log('ok mar de Contacto', wait);
-  }),
   ...[{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }].map(async (opts) => {
     const p = await browser.newPage(opts);
     await p.goto(url);
-    const hidden = await p.locator('.wave-letter').evaluateAll((l) => l.filter((e) => getComputedStyle(e).opacity !== '1').length);
+    const hidden = await p.locator(opts.reducedMotion ? '.grow-type, .read span' : '.grow-type').evaluateAll((l) => l.filter((e) => getComputedStyle(e).opacity !== '1').length);
     assert.equal(hidden, 0, 'todo visible sin animaciones');
     console.log('ok visible con', JSON.stringify(opts));
   }),

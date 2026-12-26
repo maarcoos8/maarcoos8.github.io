@@ -1,0 +1,8 @@
+---
+// Hueco para la estantería 3D. Los enlaces invisibles van encima de cada módulo y los coloca scene.ts.
+interface Props { label: string; items: { slug: string; title: string }[]; class?: string }
+const { label, items } = Astro.props;
+---
+<nav data-slot="shelf" aria-label={label} class:list={['gl-only relative', Astro.props.class]}>
+  {items.map((p) => <a href={`#${p.slug}`} data-pick aria-label={p.title} class="absolute top-0 h-full rounded-md"></a>)}
+</nav>

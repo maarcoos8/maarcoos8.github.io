@@ -1,9 +1,0 @@
----
-// Borde de ola entre secciones. Se desplaza de lado con el scroll. Toma el color del texto.
-interface Props { class?: string }
----
-<div aria-hidden="true" class:list={['overflow-hidden leading-none', Astro.props.class]}>
-  <svg viewBox="0 0 2400 80" preserveAspectRatio="none" class="wave-drift block h-[clamp(1.75rem,5vw,4.5rem)] w-[200%]" fill="currentColor">
-    <path d="M0 40C200 0 400 0 600 40S1000 80 1200 40 1600 0 1800 40 2200 80 2400 40V81H0Z" />
-  </svg>
-</div>

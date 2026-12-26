@@ -1,18 +1,16 @@
 ---
 import SectionTitle from './SectionTitle.astro';
-import Disc from './Disc.astro';
 import CvMenu from './CvMenu.astro';
-import Farola from './Farola.astro';
 import { profile, ui, type Lang } from '../i18n/ui';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 ---
-<section id={t.nav[3][0]} class="relative isolate mt-24 overflow-hidden lg:mt-32" data-sea-zone>
-  <div class="wrap pb-[31rem] pt-12 lg:pb-[27rem] lg:pt-16">
+<section id={t.nav[3][0]} class="relative mt-28 lg:mt-44">
+  <div class="wrap relative pb-10">
     <SectionTitle text={t.contact.title} />
-    <p class="mt-5 max-w-[34rem] text-lg text-muted lg:text-xl">{t.contact.text}</p>
-    <p class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4"><a href={`mailto:${profile.email}`} class="link text-[clamp(1.3rem,4.6vw,3rem)] tracking-tight">{profile.email}</a>
+    <p class="mt-6 max-w-[34rem] text-lg text-muted lg:text-xl">{t.contact.text}</p>
+    <p class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4"><a href={`mailto:${profile.email}`} class="link email font-semibold tracking-tight">{profile.email}</a>
       <button type="button" data-copy={profile.email} class="btn hidden min-h-11 border border-ink/35 px-4 text-base hover:border-ink">
         <span data-idle>{t.contact.copy}</span><span data-done hidden>{t.contact.copied}</span>
       </button>
@@ -23,9 +21,7 @@ const t = ui[lang];
       <CvMenu lang={lang} variant="link" />
     </div>
   </div>
-  <div data-sun aria-hidden="true" class="disc sunset absolute bottom-[8.5rem] left-[62%] -z-20 -ml-[6rem] size-[12rem] rounded-full lg:bottom-[7rem] lg:left-auto lg:right-[max(3rem,calc(50%-36rem))] lg:size-[24rem]"><Disc id="contacto" clouds={40} /></div>
-  <canvas data-sea aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[15rem] w-full bg-water transition-colors duration-500 lg:h-[17rem]"></canvas>
-  <Farola class="bottom-[13.6rem] left-[4%] -z-10 w-[7rem] lg:bottom-[15.8rem] lg:left-[47%] lg:w-[10.5rem] lg:-translate-x-1/2" />
+  <div data-slot="fan" aria-hidden="true" class="gl-only h-[15rem] sm:h-[20rem] lg:h-[19rem]"></div>
 </section>
 <script>
   // Copiar el email. El botón solo aparece si el navegador lo permite.

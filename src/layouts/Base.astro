@@ -54,31 +54,36 @@ const person = {
     <script is:inline>
       // Antes de pintar, para que no parpadee
       document.documentElement.classList.add('js');
+      try { if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('gl'); } catch {}
       let saved;
       try { saved = localStorage.getItem('theme'); } catch {}
       document.documentElement.dataset.theme =
         saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     </script>
   </head>
-  <body>
+  <body class="relative">
     <a href="#main" class="btn bg-action text-on-action fixed left-4 top-3 z-50 -translate-y-24 focus:translate-y-0">{t.skip}</a>
     <Header lang={lang} />
     <main id="main"><slot /></main>
     <script>
       import '../scripts/reveal';
       document.addEventListener('click', (e) => {
-        if (!(e.target as Element).closest('[data-theme-toggle]')) return;
+        const button = (e.target as Element).closest('[data-theme-toggle]');
+        if (!button) return;
         const root = document.documentElement;
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        root.dataset.theme = next;
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-          document.querySelectorAll('[data-sun]').forEach((sun) =>
-            sun.animate(
-              [{ transform: 'none' }, { transform: 'translateY(75%)', offset: 0.42, easing: 'cubic-bezier(.2,.9,.3,1.1)' }, { transform: 'none' }],
-              { duration: 1300, easing: 'ease-in' },
-            ),
-          );
+        const change = () => {
+          root.dataset.theme = next;
+          dispatchEvent(new Event('themechange'));
+        };
         try { localStorage.setItem('theme', next); } catch {}
+        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+        // El tema nuevo se abre en círculo desde el botón
+        const r = button.getBoundingClientRect();
+        root.style.setProperty('--x', `${r.left + r.width / 2}px`);
+        root.style.setProperty('--y', `${r.top + r.height / 2}px`);
+        root.classList.add('theming');
+        document.startViewTransition(change).finished.finally(() => root.classList.remove('theming'));
       });
     </script>
   </body>

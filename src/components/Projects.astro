@@ -3,46 +3,53 @@ import { getCollection, render } from 'astro:content';
 import Lightbox from './Lightbox.astro';
 import Links from './Links.astro';
 import SectionTitle from './SectionTitle.astro';
+import Shelf from './Shelf.astro';
 import Stage from './Stage.astro';
+import { look } from '../scripts/modules';
 import { ui, type Lang } from '../i18n/ui';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang].projects;
 const all = (await getCollection('projects', (p) => p.id.startsWith(`${lang}/`))).sort((a, b) => a.data.order - b.data.order);
 const featured = await Promise.all(all.filter((p) => p.data.featured).map(async (p) => ({ ...p, Body: (await render(p)).Content })));
+const slug = (p: { id: string }) => p.id.split('/')[1];
 const others = all.filter((p) => !p.data.featured);
 ---
-<section id={ui[lang].nav[0][0]} class="wrap pt-16 lg:pt-20">
+<section id={ui[lang].nav[0][0]} class="wrap pt-20 lg:pt-28">
   <SectionTitle text={t.title} />
+  <Shelf label={t.title} items={all.map((p) => ({ slug: slug(p), title: p.data.title }))} class="mt-10 h-[13rem] sm:h-[20rem] lg:mt-14 lg:h-[27rem]" />
 
-  {featured.map(({ data: p, Body }, i) => (
-    <article class="mt-12 grid gap-x-16 gap-y-8 not-first-of-type:mt-28 lg:mt-20 lg:not-first-of-type:mt-36 lg:grid-cols-12">
+  {featured.map((entry, i) => { const { data: p, Body } = entry; return (
+    <article id={slug(entry)} data-tint={look(slug(entry)).color} class="grid items-center gap-x-16 gap-y-10 py-14 lg:min-h-svh lg:grid-cols-12 lg:py-24">
       <div class:list={['lg:col-span-7', i % 2 && 'lg:order-last']}>
-        {p.images.length > 0 && <Stage lang={lang} title={p.title} device={p.device} images={p.images} tone={i} />}
+        {p.images.length > 0 && <Stage lang={lang} slug={slug(entry)} title={p.title} device={p.device} images={p.images} />}
         {p.flow.length > 0 && (
-          <ol aria-label={t.flow} data-in-view data-flow class="relative rounded-3xl bg-water dark:bg-surface p-7 sm:p-11">
-            {p.flow.map((step, n) => (
-              <li class="relative pl-11 not-last:pb-10" style={`--n:${n}`}>
-                {n < p.flow.length - 1 && <span aria-hidden="true" class="draw absolute left-[9px] top-4 h-full w-0.5 bg-leaf/60" />}
-                <span aria-hidden="true" class:list={['node absolute left-0 top-1.5 size-5 rounded-full border-2 border-leaf', n === p.flow.length - 1 ? 'arrival bg-leaf' : 'bg-water dark:bg-surface']} />
-                <strong class="block text-xl leading-tight font-semibold sm:text-2xl">{step.title}</strong>
-                <span class="text-muted sm:text-lg">{step.text}</span>
-              </li>
-            ))}
-            <li aria-hidden="true" class="pointer-events-none absolute inset-y-7 left-7 w-5 sm:inset-y-11 sm:left-11"><span class="packet absolute left-1 size-3 rounded-full bg-[#ee8e52] dark:bg-sun" /></li>
-          </ol>
+          <div class="grid items-center gap-x-10 gap-y-10 sm:grid-cols-[1fr_1.05fr]">
+            <div data-slot="own" data-slug={slug(entry)} class="module-slot aspect-[3/4] rounded-2xl max-sm:mx-auto max-sm:w-[62%]" style={`--look:${look(slug(entry)).color}`}></div>
+            <ol aria-label={t.flow} data-in-view data-flow class="relative">
+              {p.flow.map((step, n) => (
+                <li class="relative pl-10 not-last:pb-9" style={`--n:${n}`}>
+                  {n < p.flow.length - 1 && <span aria-hidden="true" class="draw absolute left-[9px] top-4 h-full w-0.5 bg-ink/35" />}
+                  <span aria-hidden="true" class:list={['node absolute left-0 top-1.5 size-5 rounded-full border-2 border-ink', n === p.flow.length - 1 ? 'arrival bg-ink' : 'bg-bg']} />
+                  <strong class="block text-xl leading-tight font-semibold">{step.title}</strong>
+                  <span class="text-muted">{step.text}</span>
+                </li>
+              ))}
+              <li aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 w-5"><span class="packet absolute left-1 size-3 rounded-full bg-[#1fae7f]" /></li>
+            </ol>
+          </div>
         )}
       </div>
 
-      <div class="lg:col-span-5 lg:self-center lg:py-4">
-        <h3 class="text-3xl lg:text-4xl">{p.title}</h3>
-        <p class="mt-3 font-semibold text-leaf">{p.context}</p>
+      <div class="lg:col-span-5">
+        <h3 class="text-3xl lg:text-[2.75rem]">{p.title}</h3>
+        <p class="mt-4 font-semibold">{p.context}</p>
         <p class="mt-4 text-lg">{p.summary}</p>
         <h4 class="mt-6 font-semibold">{t.did}</h4>
         <div class="project-body mt-2 text-muted"><Body /></div>
         <h4 class="sr-only">{t.stack}</h4>
-        <ul class="mt-6 flex flex-wrap gap-x-2 gap-y-2">
-          {p.stack.map((s) => <li class="rounded-md bg-water dark:bg-line/70 px-2.5 py-1 text-sm font-medium">{s}</li>)}
+        <ul class="mt-6 flex flex-wrap gap-2">
+          {p.stack.map((s) => <li class="rounded-md border border-ink/20 px-2.5 py-1 text-sm font-medium">{s}</li>)}
         </ul>
         <p class="mt-6 flex flex-wrap gap-x-7 gap-y-2">
           <Links lang={lang} title={p.title} links={p.links} />
@@ -50,21 +57,24 @@ const others = all.filter((p) => !p.data.featured);
         </p>
       </div>
     </article>
-  ))}
+  ); })}
 
-  <h3 class="mt-28 text-3xl lg:mt-36 lg:text-4xl">{t.others}</h3>
-  <ul class="mt-8 border-b border-line">
-    {others.map(({ data: p }) => (
-      <li class="row grid gap-x-8 gap-y-2 border-t border-line py-6 md:grid-cols-[11rem_1fr_auto] md:items-baseline">
-        <h4 class="text-xl font-semibold tracking-tight">{p.title}</h4>
-        <div>
-          <p>{p.summary}</p>
-          <p class="mt-1 text-muted"><span class="font-medium text-leaf">{p.context}.</span> {p.stack.join(', ')}</p>
-        </div>
-        <p class="flex gap-6"><Links lang={lang} title={p.title} links={p.links} /></p>
-      </li>
-    ))}
-  </ul>
+  <div class="grid gap-x-16 pt-14 lg:grid-cols-12 lg:pt-24">
+    <div class="lg:col-span-7">
+      <h3 class="text-3xl lg:text-[2.75rem]">{t.others}</h3>
+      <ul class="mt-8 lg:mt-12" data-rows>
+        {others.map((entry) => { const p = entry.data; return (
+          <li id={slug(entry)} data-row class="row border-t border-line py-6">
+            <h4 class="row-title text-2xl lg:text-3xl">{p.title}</h4>
+            <p class="mt-2">{p.summary}</p>
+            <p class="mt-1 text-muted"><span class="font-medium text-ink">{p.context}.</span> {p.stack.join(', ')}</p>
+            <p class="mt-2 flex gap-6"><Links lang={lang} title={p.title} links={p.links} /></p>
+          </li>
+        ); })}
+      </ul>
+    </div>
+    <div data-slot="stack" class="gl-only h-[22rem] max-lg:order-first max-lg:mb-8 lg:col-span-5 lg:h-auto lg:min-h-[36rem]"></div>
+  </div>
 </section>
 <Lightbox lang={lang} />
 <style>
@@ -84,7 +94,7 @@ const others = all.filter((p) => !p.data.featured);
     width: 0.6rem;
     height: 2px;
     border-radius: 2px;
-    background: var(--leaf);
+    background: var(--ink);
   }
   .project-body :global(p) {
     margin-top: 1rem;

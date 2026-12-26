@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Hero from './Hero.astro';
 import Projects from './Projects.astro';
@@ -8,6 +9,9 @@ import Contact from './Contact.astro';
 import type { Lang } from '../i18n/ui';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const modules = (await getCollection('projects', (p) => p.id.startsWith(`${lang}/`)))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => ({ slug: p.id.split('/')[1], title: p.data.title }));
 ---
 <Base lang={lang}>
   <Hero lang={lang} />
@@ -15,4 +19,10 @@ const { lang } = Astro.props;
   <Experience lang={lang} />
   <About lang={lang} />
   <Contact lang={lang} />
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 overflow-clip">
+    <canvas data-scene={JSON.stringify(modules)} class="gl-only absolute left-0 top-0"></canvas>
+  </div>
 </Base>
+<script>
+  import '../scripts/start';
+</script>

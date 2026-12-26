@@ -1,4 +1,4 @@
-/** Marca con data-in lo que entra en pantalla, señala la sección actual y mueve las tecnologías como olas. */
+/** Marca con data-in lo que entra en pantalla, señala la sección actual y tiñe el fondo con cada proyecto. */
 const seen = new IntersectionObserver(
   (entries) => {
     for (const { isIntersecting, target } of entries) {
@@ -52,22 +52,37 @@ const current = new IntersectionObserver(
 );
 document.querySelectorAll('main section[id]').forEach((s) => current.observe(s));
 
-const swell = document.querySelector<HTMLElement>('[data-swell]');
-if (swell && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-  const chips = [...swell.querySelectorAll<HTMLElement>('[data-chip]')];
+// El fondo toma un poco del color del proyecto que se está leyendo
+const tint = new IntersectionObserver(
+  (entries) => {
+    for (const { isIntersecting, target } of entries) {
+      const { style } = document.documentElement;
+      const color = (target as HTMLElement).dataset.tint!;
+      if (isIntersecting) style.setProperty('--tint', color);
+      else if (style.getPropertyValue('--tint') === color) style.removeProperty('--tint');
+    }
+  },
+  { rootMargin: '-50% 0px -49% 0px' },
+);
+document.querySelectorAll('[data-tint]').forEach((el) => tint.observe(el));
+
+// Las tecnologías engordan cerca del puntero
+const techs = document.querySelector<HTMLElement>('[data-techs]');
+if (techs && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+  const items = [...techs.querySelectorAll<HTMLElement>('.tech')];
   let queued = false;
-  swell.addEventListener('pointermove', ({ clientX, clientY }) => {
+  techs.addEventListener('pointermove', ({ clientX, clientY }) => {
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      const origin = swell.getBoundingClientRect();
-      const near = chips.map((c) => {
-        const x = origin.left + c.offsetLeft + c.offsetWidth / 2, y = origin.top + c.offsetTop + c.offsetHeight / 2;
-        return Math.exp(-((clientX - x) ** 2 + ((clientY - y) * 1.4) ** 2) / 16000);
+      const near = items.map((el) => {
+        const r = el.getBoundingClientRect();
+        const dx = Math.max(r.left - clientX, 0, clientX - r.right), dy = Math.max(r.top - clientY, 0, clientY - r.bottom);
+        return Math.exp(-(dx * dx + dy * dy) / 9000);
       });
-      chips.forEach((c, i) => c.style.setProperty('--near', near[i].toFixed(3)));
+      items.forEach((el, i) => el.style.setProperty('--near', near[i].toFixed(2)));
     });
   });
-  swell.addEventListener('pointerleave', () => chips.forEach((c) => c.style.setProperty('--near', '0')));
+  techs.addEventListener('pointerleave', () => items.forEach((el) => el.style.setProperty('--near', '0')));
 }

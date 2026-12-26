@@ -2,10 +2,10 @@
 import { ui, type Lang } from '../i18n/ui';
 interface Props { lang: Lang }
 const t = ui[Astro.props.lang].projects;
-const btn = 'grid size-12 place-items-center rounded-full bg-surface text-ink shadow-lg transition-colors hover:bg-water disabled:invisible';
+const btn = 'grid size-12 place-items-center rounded-full bg-surface text-ink shadow-lg transition-colors hover:bg-line disabled:invisible';
 const icon = { viewBox: '0 0 24 24', class: 'size-5', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
 ---
-<dialog data-lightbox aria-label={t.viewer} class="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent backdrop:bg-[#0a1512]/85">
+<dialog data-lightbox aria-label={t.viewer} class="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent backdrop:bg-[#0c0d10]/85">
   <div class="grid h-full grid-rows-[1fr_auto] justify-items-center gap-4 p-4 sm:p-8" data-backdrop>
     <img alt="" class="h-auto min-h-0 max-h-full w-auto max-w-full self-center rounded-xl object-contain" />
     <div class="flex items-center gap-3">

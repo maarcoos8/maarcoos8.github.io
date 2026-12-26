@@ -3,57 +3,35 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/* Registrado como color para que el fondo pueda ir de un tono a otro */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e9ebee;
+}
 :root {
   color-scheme: light;
-  --bg: #f3f7f2;
-  --surface: #ffffff;
-  --ink: #26142d;
-  --muted: #5d4f64;
-  --line: #d3dbd1;
-  --action: #5f2a75;
-  --action-hover: #47195a;
+  --base: #e9ebee;
+  --bg: color-mix(in oklab, var(--tint, var(--base)) 16%, var(--base));
+  --surface: #f8f9fa;
+  --ink: #121317;
+  --muted: #474a52;
+  --line: #c3c7ce;
+  --action: #121317;
+  --action-hover: #33363f;
   --on-action: #ffffff;
-  --leaf: #14684a;
-  --sun: #f7b98b;
-  --water: #dcebe5;
-  --boat: #26142d;
-  --sail: #ffffff;
-  --rock: #7d6f86;
-  --tower: #ffffff;
-  --tower-trim: #5f2a75;
-  --lamp: #f7b98b;
-  --stage-0: #fbd3b4;
-  --stage-1: #d9c5e6;
-  --deep: #3a1848;
-  --on-deep: #f8f1fb;
-  --on-deep-muted: #d2bedb;
-  --on-deep-accent: #f7b98b;
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0d211a;
-  --surface: #142d24;
-  --ink: #f0f5ec;
-  --muted: #a9bcb0;
-  --line: #29463a;
-  --action: #d8b2ea;
-  --action-hover: #ead2f5;
-  --on-action: #26142d;
-  --leaf: #86cfa9;
-  --sun: #ece7e4;
-  --water: #0a1b17;
-  --boat: #8a6f9c;
-  --sail: #f0f5ec;
-  --rock: #594f6b;
-  --tower: #cfdcd3;
-  --tower-trim: #6d5580;
-  --lamp: #fbe7b0;
-  --stage-0: #4a3350;
-  --stage-1: #1d5241;
-  --deep: #1a4537;
-  --on-deep: #f0f5ec;
-  --on-deep-muted: #b7cec1;
-  --on-deep-accent: #e9dcf2;
+  --base: #111215;
+  --bg: color-mix(in oklab, var(--tint, var(--base)) 20%, var(--base));
+  --surface: #1c1e23;
+  --ink: #f1f2f4;
+  --muted: #b3b7c0;
+  --line: #373a42;
+  --action: #f1f2f4;
+  --action-hover: #ffffff;
+  --on-action: #121317;
 }
 
 @theme inline {
@@ -66,33 +44,26 @@
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
   --color-on-action: var(--on-action);
-  --color-leaf: var(--leaf);
-  --color-sun: var(--sun);
-  --color-water: var(--water);
-  --color-deep: var(--deep);
-  --color-on-deep: var(--on-deep);
-  --color-on-deep-muted: var(--on-deep-muted);
-  --color-on-deep-accent: var(--on-deep-accent);
   --color-white: #fff;
   --font-sans: 'Mona Sans Variable', system-ui, sans-serif;
 }
 
 @layer base {
   html {
+    background: var(--bg);
     scroll-padding-top: 5rem;
+    transition: --bg 0.9s ease;
   }
   body {
-    background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
     line-height: 1.6;
-    transition: background-color 0.5s, color 0.5s;
   }
-  h1, h2, h3 {
-    font-stretch: 112%;
+  h1, h2, h3, h4 {
+    font-stretch: 112.5%;
     font-weight: 650;
     line-height: 1.05;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
   p {
@@ -102,7 +73,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--action);
+    outline: 3px solid var(--ink);
     outline-offset: 3px;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -120,7 +91,7 @@
 
 @utility wrap {
   width: 100%;
-  max-width: 76rem;
+  max-width: 82rem;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 4vw, 2.5rem);
 }
@@ -131,116 +102,116 @@
   gap: 0.5rem;
   min-height: 3rem;
   padding-inline: 1.35rem;
-  border-radius: 0.5rem;
+  border-radius: 0.6rem;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s;
 }
-
 @utility link {
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--leaf);
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s;
   &:hover {
-    color: var(--action);
     text-decoration-color: currentColor;
   }
 }
 @utility section-title {
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-size: clamp(2.6rem, 8vw, 7rem);
+  line-height: 0.95;
 }
-
-/* Sol de día, luna de noche */
-.disc {
-  background: var(--sun);
-  box-shadow:
-    0 0 0 clamp(0.4rem, 1.6vw, 1.75rem) color-mix(in oklab, var(--sun) 26%, transparent),
-    0 0 0 clamp(0.85rem, 3.6vw, 4rem) color-mix(in oklab, var(--sun) 12%, transparent);
-  transition: background-color 0.1s 0.5s, box-shadow 0.1s 0.5s;
-}
-[data-theme='dark'] .disc {
-  box-shadow:
-    0 0 0 clamp(0.4rem, 1.6vw, 1.75rem) color-mix(in oklab, var(--sun) 9%, transparent),
-    0 0 0 clamp(0.85rem, 3.6vw, 4rem) color-mix(in oklab, var(--sun) 4%, transparent);
-}
-.sun-face,
-.moon-face {
-  transition: opacity 0.1s 0.5s;
-}
-[data-theme='dark'] .sun-face,
-[data-theme='light'] .moon-face {
-  opacity: 0;
-}
-@media (width < 48rem) {
-  .rays {
-    scale: 0.95;
+.hero-name {
+  font-size: clamp(3.1rem, 10.6vw, 9.6rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-wrap: nowrap;
+  @media (width < 40rem) {
+    font-size: 13.2vw;
   }
 }
+.email {
+  font-size: clamp(1.35rem, 5.4vw, 4.75rem);
+  line-height: 1.2;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.16em;
+}
 
-/* ---------- Movimiento ----------
-   Lo que empieza oculto solo lo está con JavaScript (.js) y si no se pide menos movimiento. */
+/* ---------- 3D ----------
+   .gl la pone Base.astro si hay WebGL. Sin ella, los botones enseñan las capturas y no queda ningún hueco. */
+html:not(.gl) .gl-only {
+  display: none;
+}
+html:not(.gl) .module-slot {
+  background: var(--look);
+}
+.gl .shot img {
+  opacity: 0;
+}
+
+/* ---------- Movimiento ---------- */
 .progress {
   display: none;
   transform-origin: left;
 }
-.wave-letter {
-  display: inline-block;
+.grow-ghost {
+  opacity: 0;
 }
-.chip {
-  --near: 0;
-  translate: 0 calc(var(--near) * -0.7rem);
-  background: color-mix(in oklab, var(--action) calc(var(--near) * 38%), var(--water));
-  transition: translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), background-color 0.35s;
+.grow-type {
+  width: 100%;
 }
 [data-spy] a {
-  background: linear-gradient(var(--leaf), var(--leaf)) no-repeat 50% calc(100% - 0.3rem) / 0 2px;
-  transition: background-size 0.3s, color 0.2s;
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0.75rem calc(100% - 0.3rem) / 0 2px;
+  transition: background-size 0.35s, color 0.2s;
   &[aria-current] {
     color: var(--ink);
     background-size: calc(100% - 1.5rem) 2px;
   }
 }
-.row {
-  position: relative;
-  isolation: isolate;
-  transition: padding-inline 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 1rem;
-    background: var(--water);
-    opacity: 0;
-    scale: 0.97 0.8;
-    transition: opacity 0.25s, scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+.row-title {
+  transition: font-stretch 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), font-weight 0.45s;
+}
+.gl [data-row]:not([data-on]) .row-title {
+  font-stretch: 88%;
+  font-weight: 480;
+}
+.tech {
+  --near: 0;
+  display: inline-grid;
+  padding-block: 0.15rem;
+  text-align: left;
+  letter-spacing: -0.02em;
+  > span,
+  &::after {
+    grid-area: 1 / 1;
   }
-  @media (hover: hover) and (min-width: 48rem) {
-    &:hover {
-      padding-inline: 1.5rem;
-      &::before {
-        opacity: 1;
-        scale: 1;
-      }
-    }
+  /* Reserva el ancho de la letra gruesa para que nada se mueva */
+  &::after {
+    content: attr(data-text) / '';
+    visibility: hidden;
+    font-weight: 800;
+  }
+  > span {
+    font-weight: calc(420 + var(--near) * 380);
+    transition: font-weight 0.25s ease-out;
+  }
+  &[aria-pressed='true'] > span {
+    font-weight: 800;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .js {
-    [data-in-view]:not([data-in]) .wave-letter {
-      opacity: 0;
-      translate: 0 0.6em;
-      rotate: 8deg;
+    .grow-type {
+      transition: font-stretch 1.1s cubic-bezier(0.16, 1, 0.3, 1), font-weight 1.1s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .wave-letter {
-      transition: translate 0.7s cubic-bezier(0.2, 1.3, 0.4, 1), rotate 0.7s cubic-bezier(0.2, 1.3, 0.4, 1), opacity 0.3s;
-      transition-delay: calc(var(--n) * 28ms);
+    [data-in-view]:not([data-in]) .grow-type {
+      font-stretch: 75%;
+      font-weight: 200;
     }
-
-    /* Líneas que se dibujan: esquema del CRM y experiencia */
+    /* Esquema del CRM */
     .draw {
       transform-origin: top;
       transition: scale 0.7s ease-in-out;
@@ -262,24 +233,6 @@
     [data-in] .arrival {
       animation: arrival 0.9s 2.55s ease-out 2 backwards;
     }
-    [data-in] .beam {
-      animation: beam 2.4s ease-in-out 2;
-    }
-  }
-
-  [data-theme='dark'] {
-    .twinkle {
-      animation: twinkle 1.5s ease-in-out 3;
-    }
-    .shooting-star {
-      animation: shooting 1.1s 1.6s ease-out;
-    }
-  }
-  .rays {
-    animation: rays 4.8s ease-out;
-  }
-  .clouds {
-    animation: clouds 7s ease-out;
   }
   .menu-pop {
     animation: menu-pop 0.16s ease-out;
@@ -292,53 +245,41 @@
       --on-view: view();
       --on-scroll: scroll(root);
     }
-    .drift {
-      animation: drift linear both;
-      animation-timeline: var(--on-view);
-    }
-    .stage-sun {
-      animation: stage-sun linear both;
-      animation-timeline: var(--on-view);
-    }
-    .wave-drift {
-      animation: wave-drift linear both;
-      animation-timeline: var(--on-view);
-    }
-    .sunset {
-      animation: sunset linear both;
-      animation-timeline: var(--on-view);
-      animation-range: entry 0% exit 0%;
-    }
     .progress {
       display: block;
       animation: progress linear both;
       animation-timeline: var(--on-scroll);
     }
+    .rule {
+      transform-origin: left;
+      animation: progress linear both;
+      animation-timeline: var(--on-view);
+      animation-range: entry 0% cover 40%;
+    }
+    .read span {
+      animation: read linear both;
+      animation-timeline: var(--on-view);
+      animation-range: cover 12% cover 32%;
+    }
+    .portrait {
+      animation: portrait linear both;
+      animation-timeline: var(--on-view);
+      animation-range: entry 0% cover 42%;
+    }
   }
 }
-.packet,
-.shooting-star {
+.packet {
   opacity: 0;
-}
-.beam {
-  transform-origin: 0 0;
-}
-@keyframes drift {
-  from { translate: 0 var(--from); }
-  to { translate: 0 var(--to); }
-}
-@keyframes stage-sun {
-  from { translate: -50% 45%; }
-  to { translate: -50% -25%; }
-}
-@keyframes wave-drift {
-  to { translate: -25% 0; }
-}
-@keyframes sunset {
-  from { translate: 0 -55%; }
 }
 @keyframes progress {
   from { scale: 0 1; }
+}
+@keyframes read {
+  from { opacity: 0.2; }
+}
+@keyframes portrait {
+  from { clip-path: inset(60% 0 0 0 round 1rem); }
+  to { clip-path: inset(0 0 0 0 round 1rem); }
 }
 @keyframes packet {
   0% { top: var(--start, 0); opacity: 0; }
@@ -346,26 +287,8 @@
   100% { top: var(--end, 100%); opacity: 1; }
 }
 @keyframes arrival {
-  from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--leaf) 60%, transparent); }
+  from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ink) 50%, transparent); }
   to { box-shadow: 0 0 0 1.4rem transparent; }
-}
-@keyframes twinkle {
-  50% { opacity: 0.1; }
-}
-@keyframes shooting {
-  0% { opacity: 0; transform: rotate(-28deg) translateX(0); }
-  20% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(-28deg) translateX(-16rem); }
-}
-@keyframes beam {
-  0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(0.12); }
-}
-@keyframes clouds {
-  from { translate: -14px; }
-}
-@keyframes rays {
-  from { rotate: -36deg; }
 }
 @keyframes menu-pop {
   from { opacity: 0; scale: 0.96; }
@@ -373,4 +296,19 @@
 ::view-transition-group(shot) {
   animation-duration: 0.38s;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Cambio de tema: círculo que crece desde el botón */
+.theming {
+  transition: none;
+  &::view-transition-old(root) {
+    animation: none;
+  }
+  &::view-transition-new(root) {
+    animation: theme 0.8s cubic-bezier(0.65, 0, 0.2, 1);
+    mix-blend-mode: normal;
+  }
+}
+@keyframes theme {
+  from { clip-path: circle(0 at var(--x) var(--y)); }
+  to { clip-path: circle(150vmax at var(--x) var(--y)); }
 }

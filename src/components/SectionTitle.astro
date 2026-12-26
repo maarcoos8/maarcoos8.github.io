@@ -1,12 +1,9 @@
 ---
-// Las letras entran como una ola. El lector de pantalla recibe el texto entero.
+// El titular se ensancha al entrar, con los ejes de la letra variable. Una copia invisible reserva el sitio.
 interface Props { text: string }
 const { text } = Astro.props;
-let n = 0;
 ---
-<h2 class="section-title" data-in-view>
-  <span class="sr-only">{text}</span>
-  <span aria-hidden="true">{text.split(' ').map((word, i) => (
-    <>{i > 0 && ' '}<span class="inline-block whitespace-nowrap">{[...word].map((l) => <span class="wave-letter" style={`--n:${n++}`}>{l}</span>)}</span></>
-  ))}</span>
+<h2 class="section-title relative" data-in-view>
+  <span class="grow-ghost">{text}</span>
+  <span aria-hidden="true" class="grow-type absolute left-0 top-0">{text}</span>
 </h2>
