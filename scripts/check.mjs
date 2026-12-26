@@ -136,6 +136,29 @@ await Promise.all([
     assert.equal(hidden, 0, 'todo visible sin animaciones');
     console.log('ok visible con', JSON.stringify(opts));
   }),
+  ...[375, 1024, 1440].map(async (width) => {
+    // Ningún enlace ni botón queda tapado por otra cosa, y el de Contacto de la portada lleva a su sitio
+    const p = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
+    await p.goto(url);
+    await ready(p);
+    const covered = await p.evaluate(async () => {
+      const bad = [];
+      for (const el of document.querySelectorAll('main a, main button, main summary')) {
+        if (!el.checkVisibility() || el.closest('.menu-pop')) continue;
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        await new Promise(requestAnimationFrame);
+        const r = el.getClientRects()[0];
+        if ([0.1, 0.5, 0.9].some((f) => !el.contains(document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2)))) bad.push(el.ariaLabel || el.textContent.trim());
+      }
+      scrollTo({ top: 0, behavior: 'instant' });
+      return bad;
+    });
+    assert.deepEqual(covered, [], `enlaces tapados a ${width} px`);
+    await p.locator('[data-hero] a[href="#contacto"]').click();
+    await p.waitForTimeout(400);
+    assert(await p.locator('#contacto').evaluate((e) => e.getBoundingClientRect().top < innerHeight / 2), 'el botón lleva a Contacto');
+    console.log('ok enlaces pulsables', width);
+  }),
   ...[['/', 1440], ['/en/', 375]].map(async ([path, width]) => {
     const p = await browser.newPage({ viewport: { width, height: 812 } });
     await p.goto(url + path);
