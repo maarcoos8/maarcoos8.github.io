@@ -452,7 +452,10 @@ export async function start() {
         led.visible = visible && show > 0.95;
         led.scale.setScalar(s);
         led.position.set(r[i].x, y, 21 * s);
-        const on = name === 'shelf' ? modules[i].pull : modules[i].techPull;
+        // Verde: enchufado. Se apaga cuando el módulo sale de la placa o se va a otra parada
+        const out = name === 'shelf' ? modules[i].pull : modules[i].techPull;
+        const here = smoothstep(arrived[i][stop], 0.85, 1) * (1 - smoothstep(arrived[i][stop + 1], 0, 0.2));
+        const on = here * (1 - smoothstep(out, 0, 0.4));
         (led.material as MeshBasicMaterial).color.set('#565a64').lerp(new Color('#6dffb0'), on);
       });
     });
